@@ -1,0 +1,382 @@
+openapi: 3.1.0
+info:
+  title: Agent To Do Local API
+  version: 0.2.0
+  description: Localhost API used by agents and platform shells.
+servers:
+  - url: http://127.0.0.1:7331
+paths:
+  /health:
+    get:
+      summary: Service health
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeHealth"
+  /stats:
+    get:
+      summary: Get todo dashboard stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeStats"
+  /demo/seed:
+    post:
+      summary: Seed demo data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeedDemoRequest"
+      responses:
+        "200":
+          description: Demo seed result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeSeedDemo"
+  /todos:
+    get:
+      summary: List todos
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/TodoStatus"
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: source
+          schema:
+            $ref: "#/components/schemas/TodoSource"
+      responses:
+        "200":
+          description: Todo list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeTodoList"
+    post:
+      summary: Create todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewTodo"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeTodo"
+  /todos/completed:
+    delete:
+      summary: Remove all completed todos
+      responses:
+        "200":
+          description: Delete completed result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeClearCompleted"
+  /todos/{id}:
+    get:
+      summary: Get todo
+      parameters:
+        - $ref: "#/components/parameters/TodoId"
+      responses:
+        "200":
+          description: Todo detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeTodo"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update todo
+      parameters:
+        - $ref: "#/components/parameters/TodoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTodo"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeTodo"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete todo
+      parameters:
+        - $ref: "#/components/parameters/TodoId"
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeDelete"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    TodoId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    NotFound:
+      description: Todo not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    TodoStatus:
+      type: string
+      enum: [open, in_progress, done]
+    TodoPriority:
+      type: string
+      enum: [low, medium, high, critical]
+    TodoSource:
+      type: string
+      enum: [human, agent, automation]
+    TodoItem:
+      type: object
+      required:
+        - id
+        - title
+        - status
+        - priority
+        - tags
+        - source
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/TodoStatus"
+        priority:
+          $ref: "#/components/schemas/TodoPriority"
+        tags:
+          type: array
+          items:
+            type: string
+        source:
+          $ref: "#/components/schemas/TodoSource"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+    NewTodo:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        priority:
+          $ref: "#/components/schemas/TodoPriority"
+        tags:
+          type: array
+          items:
+            type: string
+        source:
+          $ref: "#/components/schemas/TodoSource"
+    UpdateTodo:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        clear_description:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/TodoStatus"
+        priority:
+          $ref: "#/components/schemas/TodoPriority"
+        source:
+          $ref: "#/components/schemas/TodoSource"
+        append_tags:
+          type: array
+          items:
+            type: string
+        replace_tags:
+          type: array
+          items:
+            type: string
+    TodoTagBreakdown:
+      type: object
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+    TodoSourceBreakdown:
+      type: object
+      properties:
+        human:
+          type: integer
+        agent:
+          type: integer
+        automation:
+          type: integer
+    TodoStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        open:
+          type: integer
+        in_progress:
+          type: integer
+        done:
+          type: integer
+        high_priority:
+          type: integer
+        critical_priority:
+          type: integer
+        by_source:
+          $ref: "#/components/schemas/TodoSourceBreakdown"
+        top_tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/TodoTagBreakdown"
+    SeedDemoRequest:
+      type: object
+      properties:
+        reset:
+          type: boolean
+    SeedDemoResponse:
+      type: object
+      properties:
+        changed:
+          type: boolean
+        created:
+          type: integer
+        todos:
+          type: array
+          items:
+            $ref: "#/components/schemas/TodoItem"
+    ClearCompletedResponse:
+      type: object
+      properties:
+        deleted:
+          type: integer
+    EnvelopeHealth:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          properties:
+            service:
+              type: string
+            version:
+              type: string
+            data_file:
+              type: string
+    EnvelopeTodo:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TodoItem"
+    EnvelopeTodoList:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TodoItem"
+    EnvelopeStats:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TodoStats"
+    EnvelopeSeedDemo:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SeedDemoResponse"
+    EnvelopeClearCompleted:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ClearCompletedResponse"
+    EnvelopeDelete:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          properties:
+            deleted:
+              type: boolean
+            id:
+              type: string
+              format: uuid
+    ErrorEnvelope:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string

@@ -1,0 +1,25 @@
+name: Release HarmonyOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, harmonyos]
+    defaults:
+      run:
+        working-directory: apps/harmony
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare Harmony dependencies
+        run: |
+          echo "Install DevEco CLI / ohpm / hvigor on the self-hosted runner before using this workflow."
+          echo "Then replace this step with: ohpm install && hvigorw clean assembleHap"
+      - name: Archive template sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmony-template
+          path: apps/harmony

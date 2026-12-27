@@ -1,0 +1,16 @@
+[package]
+name = "agentodo-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono.workspace = true
+dirs.workspace = true
+fs4.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

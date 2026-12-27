@@ -1,0 +1,37 @@
+{
+  "name": "agentodo-electron",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Electron shell for Agent To Do",
+  "main": "src/main.mjs",
+  "type": "module",
+  "scripts": {
+    "dev": "electron .",
+    "package": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^41.0.3",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.agentware.agentodo.electron",
+    "productName": "Agent To Do",
+    "files": [
+      "src/**/*",
+      "../shared-web/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "zip"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    }
+  }
+}

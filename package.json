@@ -1,0 +1,17 @@
+{
+  "name": "agentodo-template",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agent-friendly todo app template with CLI, local HTTP API, Electron, Tauri, Flutter and HarmonyOS shells.",
+  "scripts": {
+    "dev:server": "cargo run -p agentodo-app -- serve",
+    "seed:demo": "cargo run -p agentodo-app -- seed-demo",
+    "test:rust": "cargo test --workspace",
+    "check:sdks": "node --check sdks/typescript/agentodo-client.mjs && swiftc -parse-as-library -typecheck sdks/swift/AgentodoClient.swift && dart analyze sdks/dart",
+    "build:native:apple": "swift build --package-path apps/native-apple",
+    "verify:native:android": "cd apps/native-android && ./gradlew --version",
+    "dev:electron": "npm run dev --prefix apps/electron",
+    "dev:tauri": "npm run dev --prefix apps/tauri",
+    "dev:flutter": "cd apps/flutter && flutter run"
+  }
+}

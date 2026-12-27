@@ -1,0 +1,17 @@
+name: Release Native Apple
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release binary
+        run: swift build --package-path apps/native-apple -c release
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-apple-macos
+          path: apps/native-apple/.build/**/release/AgentodoAppleDemo*

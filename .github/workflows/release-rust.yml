@@ -1,0 +1,31 @@
+name: Release Rust CLI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: agentodo-linux-x64
+            binary: agentodo-app
+          - os: windows-latest
+            artifact: agentodo-windows-x64
+            binary: agentodo-app.exe
+          - os: macos-latest
+            artifact: agentodo-macos-universal
+            binary: agentodo-app
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build -p agentodo-app --release
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: target/release/${{ matrix.binary }}

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent To Do</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Agentware Demo</p>
+          <h1>Agent To Do</h1>
+          <p class="hero-text">
+            一个完整的待办 demo：支持 CLI、本地 HTTP API、共享 Web UI，并被 Electron 和 Tauri 直接复用。
+          </p>
+        </div>
+
+        <div class="panel status-panel">
+          <div class="status-line">
+            <span>Backend</span>
+            <span id="health-badge" class="badge badge-waiting">Checking</span>
+          </div>
+          <div class="status-meta">
+            <div>
+              <p class="label">Runtime</p>
+              <div id="runtime-label" class="status-value">web</div>
+            </div>
+            <div>
+              <p class="label">Base URL</p>
+              <code id="base-url">http://127.0.0.1:7331</code>
+            </div>
+            <div>
+              <p class="label">Data File</p>
+              <div id="data-file" class="status-value">Detecting...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <p class="stat-label">Total</p>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Open</p>
+          <strong id="stat-open" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">In Progress</p>
+          <strong id="stat-in-progress" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Done</p>
+          <strong id="stat-done" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">High Priority</p>
+          <strong id="stat-high" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Critical</p>
+          <strong id="stat-critical" class="stat-value">0</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel form-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="form-title">Create To Do</h2>
+              <p id="form-subtitle">创建新任务，供 Agent、人工或自动化流程消费。</p>
+            </div>
+            <span id="editing-indicator" class="badge badge-editing" hidden>Editing</span>
+          </div>
+
+          <form id="todo-form" class="todo-form">
+            <label>
+              <span>标题</span>
+              <input id="title" name="title" type="text" placeholder="例如：整理本地任务上下文" required />
+            </label>
+
+            <label>
+              <span>描述</span>
+              <textarea
+                id="description"
+                name="description"
+                rows="5"
+                placeholder="例如：读取工作目录、识别优先任务、同步到本地服务"
+              ></textarea>
+            </label>
+
+            <div class="inline-fields">
+              <label>
+                <span>优先级</span>
+                <select id="priority" name="priority">
+                  <option value="medium">medium</option>
+                  <option value="low">low</option>
+                  <option value="high">high</option>
+                  <option value="critical">critical</option>
+                </select>
+              </label>
+
+              <label>
+                <span>来源</span>
+                <select id="source" name="source">
+                  <option value="agent">agent</option>
+                  <option value="human">human</option>
+                  <option value="automation">automation</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              <span>标签</span>
+              <input id="tags" name="tags" type="text" placeholder="用逗号分隔，例如：agent,local-api,release" />
+            </label>
+
+            <div class="form-actions">
+              <button id="submit-button" type="submit" class="cta">创建待办</button>
+              <button id="cancel-edit" type="button" class="ghost" hidden>取消编辑</button>
+            </div>
+          </form>
+
+          <div class="panel-subsection">
+            <div class="panel-subhead">
+              <h3>Source Breakdown</h3>
+              <p>当前数据里任务的来源分布。</p>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-card">
+                <span>Human</span>
+                <strong id="source-human">0</strong>
+              </div>
+              <div class="mini-card">
+                <span>Agent</span>
+                <strong id="source-agent">0</strong>
+              </div>
+              <div class="mini-card">
+                <span>Automation</span>
+                <strong id="source-automation">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-subsection">
+            <div class="panel-subhead">
+              <h3>Top Tags</h3>
+              <p>演示数据和真实数据都会汇总到这里。</p>
+            </div>
+            <div id="top-tags" class="tag-cloud"></div>
+          </div>
+        </article>
+
+        <article class="panel list-panel">
+          <div class="panel-head">
+            <div>
+              <h2>To Do List</h2>
+              <p>搜索、筛选、编辑、删除、清理已完成和注入 demo 数据。</p>
+            </div>
+            <div class="actions">
+              <button id="refresh" type="button" class="ghost">刷新</button>
+              <button id="seed-demo" type="button" class="ghost">注入示例数据</button>
+              <button id="clear-completed" type="button" class="ghost ghost-danger">清理已完成</button>
+            </div>
+          </div>
+
+          <form id="filters-form" class="filters">
+            <label>
+              <span>搜索</span>
+              <input id="filter-search" type="search" placeholder="搜索标题、描述、标签" />
+            </label>
+
+            <label>
+              <span>状态</span>
+              <select id="filter-status">
+                <option value="all">all</option>
+                <option value="open">open</option>
+                <option value="in_progress">in_progress</option>
+                <option value="done">done</option>
+              </select>
+            </label>
+
+            <label>
+              <span>来源</span>
+              <select id="filter-source">
+                <option value="all">all</option>
+                <option value="agent">agent</option>
+                <option value="human">human</option>
+                <option value="automation">automation</option>
+              </select>
+            </label>
+
+            <label>
+              <span>标签</span>
+              <input id="filter-tag" type="text" placeholder="例如：agent" />
+            </label>
+
+            <button type="submit" class="ghost">应用筛选</button>
+          </form>
+
+          <div id="message" class="message" hidden></div>
+          <ul id="todo-list" class="todo-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="./runtime-config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

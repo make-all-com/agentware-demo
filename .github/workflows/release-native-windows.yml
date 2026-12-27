@@ -1,0 +1,20 @@
+name: Release Native Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Publish release app
+        run: dotnet publish apps/native-windows/AgentodoWindows/AgentodoWindows.csproj -c Release -o apps/native-windows/publish
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-windows-release
+          path: apps/native-windows/publish

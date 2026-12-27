@@ -1,0 +1,15 @@
+{
+  "name": "agentodo-tauri",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tauri 2.0 shell for Agent To Do",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "android": "tauri android dev",
+    "ios": "tauri ios dev"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.1"
+  }
+}

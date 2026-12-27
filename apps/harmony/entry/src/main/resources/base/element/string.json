@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "Agent To Do"
+    },
+    {
+      "name": "module_desc",
+      "value": "HarmonyOS shell for Agent To Do"
+    }
+  ]
+}
